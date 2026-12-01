@@ -38,16 +38,28 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Cache mdBook and mdbook-toc
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/mdbook
+            ~/mdbook-toc
+          key: ${{ runner.os }}-mdbook-${{ env.MDBOOK_VERSION }}-mdbook-toc-${{ env.MDBOOK_TOC_VERSION }}
+
       - name: Install mdBook
         run: |
           mkdir -p ~/mdbook
-          curl -sSL https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz | tar -xz --directory ~/mdbook
+          if [[ ! -f ~/mdbook/mdbook ]]; then
+            curl -sSL https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz | tar -xz --directory ~/mdbook
+          fi
           echo "$HOME/mdbook" >> $GITHUB_PATH
 
       - name: Install mdbook-toc
         run: |
           mkdir -p ~/mdbook-toc
-          curl -sSL https://github.com/badboy/mdbook-toc/releases/download/${MDBOOK_TOC_VERSION}/mdbook-toc-${MDBOOK_TOC_VERSION}-x86_64-unknown-linux-gnu.tar.gz | tar -xz --directory ~/mdbook-toc
+          if [[ ! -f ~/mdbook-toc/mdbook-toc ]]; then
+            curl -sSL https://github.com/badboy/mdbook-toc/releases/download/${MDBOOK_TOC_VERSION}/mdbook-toc-${MDBOOK_TOC_VERSION}-x86_64-unknown-linux-gnu.tar.gz | tar -xz --directory ~/mdbook-toc
+          fi
           echo "$HOME/mdbook-toc" >> $GITHUB_PATH
 
       - name: Setup Pages
